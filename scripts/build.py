@@ -275,7 +275,7 @@ def blog_index(posts, parts):
 </div>"""
     desc = ("Plain-English guides to winning new clients and paying less for payments, for contractors, "
             "staffing firms, MSPs and service firms.")
-    image = (f"{BASE}/og/blog.png", "The Statement: plain-English notes on payments from Trxnpop")
+    image = (f"{BASE}/og/blog.png", "The Statement: plain-English notes for small business from Trxnpop")
     blog = {"@context": "https://schema.org", "@graph": [
         {"@type": "Blog", "@id": f"{BASE}/blog/#blog", "name": "The Statement", "url": f"{BASE}/blog/",
          "description": desc, "publisher": {"@id": f"{BASE}/#org"}, "inLanguage": "en-US",
