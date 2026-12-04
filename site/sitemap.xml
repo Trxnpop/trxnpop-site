@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://trxnpop.com/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/home.png</image:loc></image:image></url>
   <url><loc>https://trxnpop.com/blog/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/blog.png</image:loc></image:image></url>
+  <url><loc>https://trxnpop.com/trades/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/trades.png</image:loc></image:image></url>
+  <url><loc>https://trxnpop.com/staffing/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/staffing.png</image:loc></image:image></url>
+  <url><loc>https://trxnpop.com/msp/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/msp.png</image:loc></image:image></url>
+  <url><loc>https://trxnpop.com/pro/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/pro.png</image:loc></image:image></url>
   <url><loc>https://trxnpop.com/blog/card-data-migration-switching-processors/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/card-data-migration-switching-processors.png</image:loc></image:image></url>
   <url><loc>https://trxnpop.com/blog/chargeback-ratio-limits/</loc><lastmod>2026-12-01</lastmod><image:image><image:loc>https://trxnpop.com/og/chargeback-ratio-limits.png</image:loc></image:image></url>
   <url><loc>https://trxnpop.com/blog/isv-payments-revenue-share/</loc><lastmod>2026-12-03</lastmod><image:image><image:loc>https://trxnpop.com/og/isv-payments-revenue-share.png</image:loc></image:image></url>

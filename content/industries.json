@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "trades",
+    "label": "Commercial contractor or trade",
+    "short": "Contractors & trades",
+    "sub": "Electrical, HVAC, low-voltage, roofing, concrete",
+    "tint": "var(--t-trades)",
+    "icon": "<path d=\"M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6\"/>",
+    "head": "Stay on the bid list without being the one who chases it.",
+    "pains": [
+      "Work comes from the same handful of GCs, and one slow year hurts.",
+      "Your estimator is also your salesperson, and bids win.",
+      "You hear about big projects after they've already been awarded."
+    ],
+    "who": "General contractors, property and facility managers, and developers in your service area",
+    "angle": "New projects, service gaps, after-hours response, upcoming contract renewals",
+    "outcome": "Walkthroughs, bid invites and service-contract calls",
+    "opener": "Saw the new medical office going up on the north side. Who's handling low-voltage on that one?",
+    "seo_title": "AI Sales Team for Commercial Contractors | Trxnpop Genius",
+    "description": "Trxnpop Genius is a done-for-you AI sales team for commercial contractors and specialty trades. We reach GCs and facility managers and book walkthroughs.",
+    "h1": "A sales team for contractors who'd rather be building.",
+    "lede": "Commercial contractors and specialty trades win on relationships and bid lists, until the pipeline goes quiet. Trxnpop Genius keeps you in front of the GCs, property managers and facility directors who send the work, every weekday, without adding a salesperson."
+  },
+  {
+    "slug": "staffing",
+    "label": "Recruiting or staffing firm",
+    "short": "Recruiting & staffing",
+    "sub": "Contract, direct hire, niche search",
+    "tint": "var(--t-staffing)",
+    "icon": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M17 14c2.3 0 4 1.5 4.5 4\"/>",
+    "head": "Your recruiters fill roles. Genius finds the next client.",
+    "pains": [
+      "Business development happens on Friday afternoons, if at all.",
+      "Two big clients are most of your revenue.",
+      "Job boards show who's hiring, but nobody has time to reach out."
+    ],
+    "who": "Hiring managers, HR and talent leaders at companies hiring in your niche",
+    "angle": "Roles posted for weeks, new locations, growth hiring",
+    "outcome": "Calls about open roles and new job orders",
+    "opener": "Noticed the controller role has been posted for six weeks. Is it the pay band or the candidate pool?",
+    "seo_title": "AI Business Development for Staffing Firms | Trxnpop Genius",
+    "description": "Trxnpop Genius is a done-for-you AI sales team for recruiting and staffing firms. We reach hiring managers and HR leaders and book calls about open roles.",
+    "h1": "Win new clients while your recruiters fill roles.",
+    "lede": "Recruiters spend the day filling roles and the evening chasing new accounts. Trxnpop Genius works the client side for you: it finds the hiring managers and HR leaders who need people now and starts the conversation."
+  },
+  {
+    "slug": "msp",
+    "label": "MSP or IT services",
+    "short": "MSPs & IT services",
+    "sub": "Managed IT, security, cloud, VoIP",
+    "tint": "var(--t-msp)",
+    "icon": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/>",
+    "head": "Grow past referrals without hiring a sales rep.",
+    "pains": [
+      "Growth stalled once the referrals slowed down.",
+      "The owner is the only one who can sell, and they're on tickets.",
+      "Prospects only call when something breaks, and then they call whoever is first."
+    ],
+    "who": "Owners, COOs and office managers at local businesses with 20 to 200 people",
+    "angle": "Security worries, slow support, contract renewals, new offices",
+    "outcome": "IT assessments and discovery calls",
+    "opener": "Quick one: when the internet goes down at your office, who's the first person everyone looks at?",
+    "seo_title": "AI Sales Team for MSPs and IT Services | Trxnpop Genius",
+    "description": "Trxnpop Genius is a done-for-you AI sales team for MSPs and IT service providers. We reach business owners and office managers and book IT assessments.",
+    "h1": "Referrals got your MSP here. Genius gets you to the next level.",
+    "lede": "Most managed service providers grow by word of mouth and stall around the same size. Trxnpop Genius reaches the owners and office leaders who are tired of their current IT, before their contract renews."
+  },
+  {
+    "slug": "pro",
+    "label": "Professional services",
+    "short": "Professional services",
+    "sub": "Fractional CFO, accounting, consulting",
+    "tint": "var(--t-pro)",
+    "icon": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18\"/>",
+    "head": "Fill the pipeline without giving up billable hours.",
+    "pains": [
+      "Partners sell between client work, so the pipeline goes up and down.",
+      "Your best clients came from referrals you can't plan for.",
+      "You know who needs you, but there's no one to start the conversation."
+    ],
+    "who": "Founders, CEOs and finance leads at growing companies",
+    "angle": "Funding rounds, fast growth, first finance hire, year-end crunch",
+    "outcome": "Discovery calls with qualified prospects",
+    "opener": "Congrats on the raise. Who's building the board deck now that the numbers matter more?",
+    "seo_title": "AI Sales Team for Fractional CFOs, Accountants and Consultants",
+    "description": "Trxnpop Genius is a done-for-you AI sales team for fractional CFOs, accounting firms and consultants. We find founders who need you and book discovery calls.",
+    "h1": "New clients for your firm, without selling between billable hours.",
+    "lede": "Fractional CFOs, accounting firms and consultants grow when someone keeps the pipeline full. Trxnpop Genius finds the founders and CEOs who need you and starts the conversation, so partners can stay on client work."
+  }
+]

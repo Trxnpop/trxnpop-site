@@ -3,3 +3,4 @@
 [build]
   publish = "site"
   command = "echo 'Static site, no build step'"
+
