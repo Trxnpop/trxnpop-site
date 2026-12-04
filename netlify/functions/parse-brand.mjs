@@ -119,6 +119,23 @@ export function parseBrand(html, baseUrl, cssText = "") {
   // Name
   const title = decode((head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]);
   let name = decode(org.name) || meta["og:site_name"] || meta["application-name"] || cleanName(title) || "";
+  // The words that spell the domain ("Straight Talk CPAs" for straighttalkcpas.com) beat a generic page title.
+  const label = host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+  const text = decode(title + " . " + (meta["og:description"] || "") + " . " + (meta["description"] || "") + " . " + body.slice(0, 200000));
+  let spelled = "";
+  if (label.length >= 4) {
+    const words = text.split(/[^A-Za-z0-9&'.-]+/).filter((w) => /[a-z0-9]/i.test(w));
+    for (let n = 0; n < words.length && !spelled; n++) {
+      let acc = "";
+      for (let k = n; k < Math.min(n + 6, words.length); k++) {
+        acc += words[k].toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (acc === label) { spelled = words.slice(n, k + 1).join(" ").replace(/[.,]+$/, ""); break; }
+        if (!label.startsWith(acc)) break;
+      }
+    }
+  }
+  const generic = (x) => !x || /\b(services?|solutions|home|welcome|official|company|best|top|leading)\b/i.test(x) && !x.toLowerCase().replace(/[^a-z0-9]/g, "").includes(label);
+  if (spelled && /[A-Z]/.test(spelled) && generic(name)) name = spelled;
   if (!name || name.length > 60) name = host.split(".")[0].replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   // Logo: what the home link in the header shows (an <img> or an inline <svg>), then an <img> that
