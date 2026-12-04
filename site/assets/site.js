@@ -202,7 +202,7 @@
       rd.className = "rd st-" + st.style + (swap && !calm ? " swap" : "");
       $("#rd-url").textContent = b.host || (name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "") || "yourbusiness") + ".com";
       const logo = $("#rd-logo"), mono = $("#rd-mono"), nm = $("#rd-name");
-      if (b.logo && !st.logoFailed) { logo.src = b.logo; logo.alt = name; logo.hidden = false; mono.hidden = true; nm.hidden = true; }
+      if (b.logo && !st.logoFailed) { logo.src = b.logo; logo.alt = name; logo.hidden = false; mono.hidden = true; nm.hidden = !(logo.complete && logo.naturalWidth && logo.naturalWidth / logo.naturalHeight <= 1.6); }
       else { logo.hidden = true; mono.hidden = false; nm.hidden = false; mono.textContent = name.charAt(0).toUpperCase(); }
       nm.textContent = name;
       $("#rd-call").textContent = b.phone ? "Call " + b.phone : t.cta;
