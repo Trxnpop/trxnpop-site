@@ -338,11 +338,12 @@ footer a { color: inherit; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .b-error { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--pop) 12%, var(--card)); font-size: 15px; max-width: 760px; }
 .b-result { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-.b-tune { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 20px; display: grid; gap: 14px; position: sticky; top: 86px; }
+.b-tune { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 14px; position: sticky; top: 86px; }
 .b-tune h3 { font-size: 19px; }
 .b-tune label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .b-tune input[type="text"], .b-tune select, .b-tune textarea { font: 400 15px/1.4 var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; width: 100%; }
 .b-tune textarea { min-height: 64px; resize: vertical; }
+#t-svcs { min-height: 110px; }
 .b-tune .found { font-size: 12px; color: var(--good); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--rule); background: var(--c); cursor: pointer; }
