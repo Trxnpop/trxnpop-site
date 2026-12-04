@@ -239,6 +239,8 @@
       if (swap && !calm) setTimeout(() => rd.classList.remove("swap"), 700);
     }
     $("#rd-logo").addEventListener("error", () => { st.logoFailed = true; render(); });
+    // A square mark (icon, not a wordmark) gets the business name beside it.
+    $("#rd-logo").addEventListener("load", (e) => { const im = e.target; if (!im.hidden) $("#rd-name").hidden = im.naturalWidth / Math.max(1, im.naturalHeight) > 1.6; });
 
     function guessIndustry(b) {
       const hay = [b.name, b.tagline, b.description, (b.services || []).join(" ")].join(" ").toLowerCase();
