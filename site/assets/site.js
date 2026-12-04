@@ -183,7 +183,7 @@
           } catch (e) { resolve([]); }
         };
         img.onerror = () => resolve([]);
-        img.src = "/api/brand?img=" + encodeURIComponent(src);
+        img.src = src.startsWith("data:image/svg+xml,") ? src : "/api/brand?img=" + encodeURIComponent(src);
         setTimeout(() => resolve([]), 5000);
       });
     }

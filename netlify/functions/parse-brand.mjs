@@ -121,15 +121,31 @@ export function parseBrand(html, baseUrl, cssText = "") {
   let name = decode(org.name) || meta["og:site_name"] || meta["application-name"] || cleanName(title) || "";
   if (!name || name.length > 60) name = host.split(".")[0].replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-  // Logo: an <img> that calls itself a logo, then JSON-LD, then big icons.
+  // Logo: what the home link in the header shows (an <img> or an inline <svg>), then an <img> that
+  // calls itself a logo, then JSON-LD, then big icons.
+  const imgSrc = (tag) => { const src = attr(tag, "src"); return abs(src && !src.startsWith("data:") ? src : (attr(tag, "data-src") || attr(tag, "data-lazy-src") || (attr(tag, "srcset").split(/\s+/)[0])), baseUrl); };
+  const NOTLOGO = /footer|partner|client|award|badge|bbb|google|facebook|yelp|angi|homeadvisor|houzz|aicpa|soc-?2|iso-?\d|certif|accredit|member|microsoft|cisco|vmware|amazon|aws|inc-?5000|best-?of|seal|trust/;
   let logo = "";
-  for (const tag of body.match(/<img\b[^>]*>/gi) || []) {
-    const hay = [attr(tag, "class"), attr(tag, "id"), attr(tag, "alt"), attr(tag, "src"), attr(tag, "data-src")].join(" ").toLowerCase();
-    if (/logo|brand/.test(hay) && !/footer|partner|client|award|badge|bbb|google|facebook|yelp|angi|homeadvisor|houzz/.test(hay)) {
-      const src = attr(tag, "src");
-      logo = abs(src && !src.startsWith("data:") ? src : (attr(tag, "data-src") || attr(tag, "data-lazy-src") || (attr(tag, "srcset").split(/\s+/)[0])), baseUrl);
-      if (logo) break;
+  const raw = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ");
+  const top = (raw.match(/<header\b[\s\S]*?<\/header>/i) || [raw.slice(raw.search(/<body\b/i) + 1, raw.search(/<body\b/i) + 40000)])[0];
+  const origin = new URL(baseUrl).origin.replace(/\/\/www\./, "//");
+  for (const m of top.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    let href = attr("<a" + m[1] + ">", "href");
+    try { href = new URL(href, baseUrl).href.replace(/\/\/www\./, "//").replace(/[?#].*$/, ""); } catch (e) { continue; }
+    if (href.replace(/\/$/, "") !== origin && !/rel=["']?home/i.test(m[1])) continue;
+    const img = (m[2].match(/<img\b[^>]*>/i) || [])[0];
+    if (img && !NOTLOGO.test(imgSrc(img).toLowerCase())) { logo = imgSrc(img); break; }
+    const svg = (m[2].match(/<svg\b[\s\S]*?<\/svg>/i) || [])[0];
+    if (svg && svg.length < 60000 && !/<use\b/i.test(svg) && /viewBox/i.test(svg) && (svg.match(/<(path|polygon|rect|circle|text)\b/gi) || []).length >= 2) {
+      let clean = svg.replace(/<(script|foreignObject)[\s\S]*?<\/\1>/gi, "").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/(href|xlink:href)\s*=\s*["'](?!#)[^"']*["']/gi, "");
+      if (!/xmlns=/.test(clean)) clean = clean.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+      logo = "data:image/svg+xml," + encodeURIComponent(clean.replace(/\s+/g, " "));
+      break;
     }
+  }
+  if (!logo) for (const tag of body.match(/<img\b[^>]*>/gi) || []) {
+    const hay = [attr(tag, "class"), attr(tag, "id"), attr(tag, "alt"), attr(tag, "src"), attr(tag, "data-src")].join(" ").toLowerCase();
+    if (/logo|brand/.test(hay) && !NOTLOGO.test(hay)) { logo = imgSrc(tag); if (logo) break; }
   }
   if (!logo) logo = abs(typeof org.logo === "string" ? org.logo : org.logo?.url, baseUrl);
   const icons = (head.match(/<link\b[^>]*>/gi) || []).filter((t) => /icon/i.test(attr(t, "rel")));
@@ -147,6 +163,7 @@ export function parseBrand(html, baseUrl, cssText = "") {
     t = t.replace(/[:.!]+$/, "").trim();
     const k = t.toLowerCase();
     if (t.length < 3 || t.length > 48 || JUNK.test(t) || PLACE.test(t) || PLACE2.test(t) || seen.has(k) || k.includes(name.toLowerCase()) || /\b(hq|headquarters|office|branch)\b/i.test(t) || /[?]|\b(we|our|you|your|why|how|who)\b/i.test(t) || t.split(" ").length > 6) return;
+    if (/\b(stories|partners|customers|clients|case stud(y|ies)|resources|insights|news|events|careers)$/i.test(t) || services.some((x) => k.startsWith(x.toLowerCase() + " "))) return;
     seen.add(k); services.push(t);
   };
   const offers = [].concat(org.hasOfferCatalog?.itemListElement || [], org.makesOffer || []);
@@ -185,7 +202,7 @@ export function parseBrand(html, baseUrl, cssText = "") {
   let city = decode(addr.addressLocality || "");
   let region = decode(addr.addressRegion || "");
   if (!city) {
-    const m = decode(body).match(/\b([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?),\s*(A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\s+\d{5}\b/);
+    const m = decode(body).match(/\b((?:(?:St|Ft|Mt)\.? )?[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?),\s*(A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\s+\d{5}\b/);
     if (m) { city = m[1]; region = region || m[2]; }
   }
   const tel = (body.match(/href\s*=\s*["']tel:([^"']+)["']/i) || [])[1] || decode(org.telephone || "");
