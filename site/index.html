@@ -324,71 +324,102 @@ footer a { color: inherit; }
 .post-cta p { color: color-mix(in srgb, var(--paper) 72%, transparent); }
 @media (max-width: 960px) { .posts { grid-template-columns: 1fr; } }
 
-/* Live preview builder */
-.builder { display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; align-items: start; }
-.b-controls { grid-template-columns: 1fr; background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 26px; display: grid; gap: 18px; position: sticky; top: 86px; }
-.b-controls label, .b-controls legend { font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
-.b-controls input[type="text"], .b-controls select { font: 400 16px/1.4 var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; width: 100%; }
-.b-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
-.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
-.swatches label { position: relative; }
-.swatches input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.swatches span { display: block; width: 40px; height: 40px; border-radius: 50%; background: var(--c); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--rule); transition: transform .2s var(--ease), box-shadow .2s; }
-.swatches input:checked + span { box-shadow: 0 0 0 3px var(--ink); transform: scale(1.08); }
-.swatches input:focus-visible + span { outline: 3px solid var(--pop); outline-offset: 3px; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 4px; }
-.seg label { position: relative; display: block; }
-.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 9px; font: 600 14px/1 var(--font-body); color: var(--muted); transition: background .2s, color .2s; }
-.seg input:checked + span { background: var(--ink); color: var(--paper); }
-.seg input:focus-visible + span { outline: 3px solid var(--pop); outline-offset: 2px; }
-.b-hint { font-size: 13px; color: var(--muted); }
-/* The mock browser */
-.browser { border-radius: 18px; overflow: hidden; border: 1px solid var(--rule); box-shadow: var(--shadow); background: #fff; }
-.browser-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #EDEDE8; }
+/* Live preview builder: their real site, redesigned */
+.b-start { display: grid; grid-template-columns: 1fr auto; gap: 10px; background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 8px; max-width: 760px; }
+.b-start input { font: 500 18px/1.3 var(--font-body); color: var(--ink); background: transparent; border: 0; padding: 12px 14px; min-width: 0; }
+.b-start input:focus { outline: none; }
+.b-start:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--pop) 35%, transparent); }
+.b-note { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.b-note button { font: inherit; color: var(--pop-text); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.b-status { margin-top: 22px; display: grid; gap: 8px; max-width: 520px; }
+.b-status li { list-style: none; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 15px; opacity: .35; transition: opacity .3s; }
+.b-status li.on { opacity: 1; color: var(--ink); }
+.b-status li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
+.b-status li.done::before { background: var(--good); border-color: var(--good); }
+.b-status li.on:not(.done)::before { border-color: var(--pop); border-top-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.b-error { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--pop) 12%, var(--card)); font-size: 15px; max-width: 760px; }
+.b-result { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.b-tune { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 20px; display: grid; gap: 14px; position: sticky; top: 86px; }
+.b-tune h3 { font-size: 19px; }
+.b-tune label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.b-tune input[type="text"], .b-tune select, .b-tune textarea { font: 400 15px/1.4 var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.b-tune textarea { min-height: 64px; resize: vertical; }
+.b-tune .found { font-size: 12px; color: var(--good); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--rule); background: var(--c); cursor: pointer; }
+.chips button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 4px; }
+.seg button { min-height: 38px; border-radius: 9px; border: 0; background: transparent; font: 600 13px/1 var(--font-body); color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* Browser frame */
+.browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--rule); box-shadow: var(--shadow); background: #fff; }
+.browser-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #ECECE6; }
 .browser-bar i { width: 11px; height: 11px; border-radius: 50%; background: #D3D3CC; }
 .browser-bar .url { margin-left: 10px; flex: 1; font: 500 12px/1 var(--font-mono); color: #555; background: #fff; border-radius: 8px; padding: 7px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mock { --mc: #1F3DD1; --mfont: var(--font-display); --mbody: var(--font-body); --mrad: 12px; --mbg: #FFFFFF; --mink: #14161B; --mhero: #F5F5F2; color: var(--mink); background: var(--mbg); font-family: var(--mbody); transition: background .4s; }
-.mock * { transition: color .4s, background .4s, border-radius .4s; }
-.mock-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid rgba(0,0,0,.08); }
-.mock-logo { font: 800 19px/1.1 var(--mfont); letter-spacing: -0.02em; display: flex; gap: 8px; align-items: center; min-width: 0; }
-.mock-logo i { flex: none; width: 22px; height: 22px; border-radius: calc(var(--mrad) / 2); background: var(--mc); }
-.mock-logo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mock-links { display: flex; gap: 16px; font-size: 13px; opacity: .7; }
-.mock-hero { background: var(--mhero); padding: 44px 22px 40px; display: grid; gap: 14px; }
-.mock-hero .tag { font: 600 12px/1 var(--mbody); text-transform: uppercase; letter-spacing: .08em; color: var(--mc); }
-.mock-hero h3 { font: 800 clamp(26px, 3.4vw, 42px)/1.02 var(--mfont); letter-spacing: -0.03em; max-width: 18ch; color: var(--mink); }
-.mock-hero p { max-width: 46ch; opacity: .8; font-size: 15px; }
-.mock-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.mock-cta span { display: inline-flex; align-items: center; padding: 11px 16px; border-radius: var(--mrad); font: 600 14px/1 var(--mbody); background: var(--mc); color: #fff; }
-.mock-cta span + span { background: transparent; color: var(--mink); box-shadow: inset 0 0 0 2px currentColor; }
-.mock-services { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 22px; }
-.mock-services div { border: 1px solid rgba(0,0,0,.1); border-radius: var(--mrad); padding: 14px; display: grid; gap: 4px; }
-.mock-services b { font: 700 15px/1.2 var(--mfont); }
-.mock-services small { font-size: 12px; opacity: .65; }
-.mock-services div::before { content: ""; width: 18px; height: 4px; border-radius: 2px; background: var(--mc); margin-bottom: 6px; }
-.mock-band { margin: 0 22px 22px; border-radius: var(--mrad); padding: 18px; background: var(--mc); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font: 700 16px/1.3 var(--mfont); }
-.mock-band span { font: 600 13px/1 var(--mbody); background: #fff; color: var(--mink); padding: 9px 12px; border-radius: var(--mrad); }
-.mock.style-bold { --mhero: #14161B; --mrad: 4px; }
-.mock.style-bold .mock-hero { color: #fff; }
-.mock.style-bold .mock-hero h3 { color: #fff; }
-.mock.style-bold .mock-cta span + span { color: #fff; }
-.mock.style-classic { --mfont: Georgia, "Times New Roman", serif; --mbg: #FBF8F1; --mhero: #F2ECDF; --mrad: 2px; }
-.mock.style-classic .mock-hero h3, .mock.style-classic .mock-services b, .mock.style-classic .mock-logo, .mock.style-classic .mock-band { font-weight: 700; letter-spacing: -0.01em; }
-.mock.style-clean { --mrad: 999px; --mhero: linear-gradient(180deg, #F3F6FF, #FFFFFF); }
-.mock.style-clean .mock-services div { border-radius: 16px; }
-.mock.style-clean .mock-band { border-radius: 18px; }
-.mock.pulse { animation: mockpulse .5s var(--ease); }
-@keyframes mockpulse { 40% { transform: scale(.992); } }
-.b-request { margin-top: 20px; background: var(--ink); color: var(--paper); border-radius: 22px; padding: 28px; display: grid; gap: 16px; }
-.b-request h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; }
-.b-request p { color: color-mix(in srgb, var(--paper) 72%, transparent); }
-.b-request form { background: transparent; border: 0; padding: 0; grid-template-columns: 1fr 1fr auto; align-items: end; }
+.browser-bar .badge { font: 600 11px/1 var(--font-body); background: #111; color: #fff; padding: 6px 8px; border-radius: 6px; }
+/* The redesign. --p primary, --s secondary, --pi/--si readable text on each. */
+.rd { --p: #1F3DD1; --s: #F5A623; --pi: #fff; --si: #111; --r: 14px; --hf: "Bricolage Grotesque", system-ui, sans-serif; --bf: "IBM Plex Sans", system-ui, sans-serif; font-family: var(--bf); color: #15171C; background: #fff; }
+.rd * { box-sizing: border-box; }
+.rd-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 24px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.07); }
+.rd-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rd-brand img { max-height: 44px; max-width: 190px; object-fit: contain; display: block; }
+.rd-brand .mono { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--p); color: var(--pi); display: grid; place-items: center; font: 800 17px/1 var(--hf); }
+.rd-brand b { font: 800 18px/1.1 var(--hf); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-links { display: flex; gap: 18px; font-size: 13px; font-weight: 500; color: #444; }
+.rd-call { flex: none; background: var(--p); color: var(--pi); font: 600 13px/1 var(--bf); padding: 11px 14px; border-radius: var(--r); white-space: nowrap; }
+.rd-hero { position: relative; color: #fff; background: var(--p); min-height: 360px; display: grid; align-items: end; overflow: hidden; }
+.rd-hero .bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.04); transition: opacity .6s; }
+.rd-hero .shade { position: absolute; inset: 0; background: linear-gradient(100deg, color-mix(in srgb, var(--p) 92%, #000) 0%, color-mix(in srgb, var(--p) 70%, transparent) 55%, rgba(0,0,0,.15) 100%); }
+.rd-hero.nophoto .shade { background: radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--s) 55%, transparent), transparent 45%), linear-gradient(135deg, color-mix(in srgb, var(--p) 100%, #000 8%), color-mix(in srgb, var(--p) 70%, #000)); }
+.rd-hero.nophoto .bg { display: none; }
+.rd-hero .in { position: relative; padding: 48px 28px 40px; display: grid; gap: 14px; max-width: 640px; }
+.rd-kicker { font: 600 12px/1 var(--bf); letter-spacing: .1em; text-transform: uppercase; opacity: .9; display: flex; gap: 8px; align-items: center; }
+.rd-kicker::before { content: ""; width: 18px; height: 3px; background: var(--s); border-radius: 2px; }
+.rd-hero h3 { font: 800 clamp(28px, 3.6vw, 46px)/1.02 var(--hf); letter-spacing: -0.03em; margin: 0; color: #fff; text-wrap: balance; }
+.rd-hero p { margin: 0; font-size: 16px; line-height: 1.55; opacity: .92; max-width: 52ch; }
+.rd-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.rd-ctas span { display: inline-flex; align-items: center; padding: 13px 18px; border-radius: var(--r); font: 600 14px/1 var(--bf); }
+.rd-ctas .a { background: var(--s); color: var(--si); }
+.rd-ctas .b { box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); color: #fff; }
+.rd-strip { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 14px 28px; background: color-mix(in srgb, var(--p) 8%, #fff); font-size: 13px; font-weight: 600; color: #333; }
+.rd-strip span { display: inline-flex; gap: 8px; align-items: center; }
+.rd-strip span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--p); }
+.rd-sec { padding: 30px 28px; display: grid; gap: 16px; }
+.rd-sec h4 { margin: 0; font: 800 24px/1.1 var(--hf); letter-spacing: -0.02em; }
+.rd-svcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rd-svc { border: 1px solid rgba(0,0,0,.09); border-radius: var(--r); padding: 16px; display: grid; gap: 8px; align-content: start; background: #fff; }
+.rd-svc i { width: 34px; height: 34px; border-radius: calc(var(--r) * .7); background: color-mix(in srgb, var(--p) 12%, #fff); display: grid; place-items: center; color: var(--p); font: 800 14px/1 var(--hf); font-style: normal; }
+.rd-svc b { font: 700 15px/1.25 var(--hf); }
+.rd-band { margin: 0 28px 28px; padding: 22px 24px; border-radius: calc(var(--r) * 1.2); background: var(--p); color: var(--pi); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.rd-band b { font: 800 20px/1.2 var(--hf); }
+.rd-band span { background: var(--s); color: var(--si); padding: 12px 16px; border-radius: var(--r); font: 600 14px/1 var(--bf); }
+.rd-foot { padding: 18px 28px; background: #111; color: #bbb; font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rd.st-bold { --r: 4px; }
+.rd.st-bold .rd-hero h3 { text-transform: uppercase; letter-spacing: -0.01em; }
+.rd.st-classic { --r: 2px; --hf: Georgia, "Times New Roman", serif; background: #FBF9F4; }
+.rd.st-classic .rd-hero h3, .rd.st-classic .rd-sec h4 { font-weight: 700; letter-spacing: 0; }
+.rd.st-classic .rd-svc { background: #fff; }
+.rd.st-modern { --r: 999px; }
+.rd.st-modern .rd-svc, .rd.st-modern .rd-band { border-radius: 18px; }
+.rd.st-modern .rd-svc i { border-radius: 50%; }
+.rd.swap .rd-hero .in > * { animation: panel-in .55s var(--ease) both; }
+/* Genius tie-in under the mockup */
+.b-genius { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.b-genius > div { border-radius: 20px; padding: 22px; display: grid; gap: 10px; align-content: start; }
+.b-genius .brief-mini { background: var(--card); border: 1px solid var(--rule); }
+.b-genius .brief-mini .k { font: 500 11px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pop-text); }
+.b-genius .brief-mini p { font-size: 15px; color: var(--muted); }
+.b-genius .brief-mini p strong { color: var(--ink); }
+.b-request { background: var(--ink); color: var(--paper); }
+.b-request h3 { font-size: clamp(22px, 2.6vw, 30px); font-weight: 800; }
+.b-request p { color: color-mix(in srgb, var(--paper) 72%, transparent); font-size: 15px; }
+.b-request form { background: transparent; border: 0; padding: 0; grid-template-columns: 1fr; gap: 10px; }
 .b-request form label { color: var(--paper); }
 .b-request form input { background: color-mix(in srgb, var(--paper) 8%, transparent); color: var(--paper); border-color: color-mix(in srgb, var(--paper) 22%, transparent); }
 .b-request .form-msg { color: var(--paper); background: color-mix(in srgb, var(--good) 30%, transparent); }
-@media (max-width: 980px) { .builder { grid-template-columns: 1fr; } .b-controls { position: static; } .b-request form { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .mock-links { display: none; } .mock-services { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .b-result { grid-template-columns: 1fr; } .b-tune { position: static; order: 2; } .b-genius { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .rd-links { display: none; } .rd-svcs { grid-template-columns: 1fr; } .rd-hero { min-height: 300px; } .rd-hero .in { padding: 32px 20px 28px; } .rd-sec, .rd-strip, .rd-foot { padding-inline: 20px; } .rd-band { margin-inline: 20px; } .rd-brand img { max-width: 130px; max-height: 36px; } .b-start { grid-template-columns: 1fr; } }
 
 /* Responsive */
 @media (max-width: 980px) {
@@ -546,14 +577,83 @@ footer a { color: inherit; }
   <section id="builder" aria-labelledby="builder-title" style="padding-top:24px">
     <div class="wrap">
       <div class="sec-head reveal">
-        <h2 id="builder-title">See a website for your business, right now.</h2>
-        <p>Type your business name and play with the options. It builds live in your browser. Like it? We'll design a real one for you, free.</p>
+        <h2 id="builder-title">See your own website, redesigned in seconds.</h2>
+        <p>Enter your current website. We'll pull in your logo, colors, services and wording and lay them into a modern redesign, right here. Then see what Genius would put on your calendar.</p>
       </div>
-      <div class="builder reveal">
-        <form class="b-controls" id="b-controls" onsubmit="return false" aria-label="Preview options">
-          <label>Business name<input type="text" id="b-name" maxlength="40" placeholder="e.g. Summit Electric" autocomplete="organization"></label>
+      <div class="reveal">
+        <form class="b-start" id="b-start" novalidate>
+          <label class="sr" for="b-url" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your website</label>
+          <input id="b-url" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" spellcheck="false">
+          <button class="btn pop" type="submit">Redesign my site <span class="arr" aria-hidden="true">→</span></button>
+        </form>
+        <p class="b-note">Free, takes about five seconds, and nothing is saved. No website? <button type="button" id="b-manual">Start from your business name</button>.</p>
+        <ul class="b-status" id="b-status" hidden>
+          <li data-s="0">Visiting your site</li><li data-s="1">Finding your logo and colors</li><li data-s="2">Reading your services</li><li data-s="3">Laying out your redesign</li>
+        </ul>
+        <div class="b-error" id="b-error" role="alert" hidden></div>
+      </div>
+
+      <div class="b-result" id="b-result" hidden>
+        <div>
+          <div class="browser">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url" id="rd-url">yourbusiness.com</span><span class="badge">Redesign preview</span></div>
+            <div class="rd st-modern" id="rd">
+              <div class="rd-nav">
+                <span class="rd-brand"><img id="rd-logo" alt="" hidden><span class="mono" id="rd-mono">Y</span><b id="rd-name">Your Business</b></span>
+                <span class="rd-links" aria-hidden="true"><span>Services</span><span>About</span><span>Contact</span></span>
+                <span class="rd-call" id="rd-call">Get a quote</span>
+              </div>
+              <div class="rd-hero nophoto" id="rd-hero">
+                <div class="bg" id="rd-bg"></div><div class="shade"></div>
+                <div class="in">
+                  <span class="rd-kicker" id="rd-kicker">Your city</span>
+                  <h3 id="rd-head">Your headline</h3>
+                  <p id="rd-sub">Your description</p>
+                  <div class="rd-ctas"><span class="a" id="rd-cta">Get a quote</span><span class="b">Our services</span></div>
+                </div>
+              </div>
+              <div class="rd-strip" id="rd-strip"></div>
+              <div class="rd-sec"><h4>What we do</h4><div class="rd-svcs" id="rd-svcs"></div></div>
+              <div class="rd-band"><b id="rd-band">Ready when you are.</b><span id="rd-band-cta">Book a time</span></div>
+              <div class="rd-foot"><span id="rd-foot-name">Your Business</span><span id="rd-foot-info"></span></div>
+            </div>
+          </div>
+
+          <div class="b-genius">
+            <div class="brief-mini">
+              <span class="k" id="bg-k">Example · Morning brief</span>
+              <p><strong id="bg-1">Thu 10:00 · New client call.</strong> <span id="bg-1b"></span></p>
+              <p id="bg-2"></p>
+              <p style="font-size:13px">A new website helps. A full calendar is what grows the business. That's what Genius does.</p>
+              <a class="btn" href="https://calendly.com/aaron-trxnpop/30min" style="justify-self:start">See how on a 30-minute call <span class="arr" aria-hidden="true">→</span></a>
+            </div>
+            <div class="b-request">
+              <h3>Want the real version?</h3>
+              <p>We'll design a full homepage mockup from your actual site and email it within one business day, plus a list of the buyers Genius would go after for you. Free.</p>
+              <form id="mockup-form" name="mockup" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+                <input type="hidden" name="form-name" value="mockup">
+                <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+                <input type="hidden" name="business" id="mk-business">
+                <input type="hidden" name="industry" id="mk-industry">
+                <input type="hidden" name="city" id="mk-city">
+                <input type="hidden" name="color" id="mk-color">
+                <input type="hidden" name="style" id="mk-style">
+                <input type="hidden" name="website" id="mk-site">
+                <label>Email<input id="mk-email" name="email" type="email" autocomplete="email" required placeholder="you@yourbusiness.com"></label>
+                <button class="btn pop" type="submit">Send me the real mockup</button>
+                <div class="form-msg" id="mockup-msg" role="status" hidden></div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <form class="b-tune" id="b-tune" onsubmit="return false" aria-label="Adjust the redesign">
+          <h3>Fine-tune it</h3>
+          <span class="found" id="b-found"></span>
+          <label>Business name<input type="text" id="t-name" maxlength="60"></label>
+          <label>Headline<textarea id="t-head" maxlength="120"></textarea></label>
           <label>What you do
-            <select id="b-ind">
+            <select id="t-ind">
               <option value="trades">Commercial contractor or trade</option>
               <option value="staffing">Recruiting or staffing firm</option>
               <option value="msp">MSP or IT services</option>
@@ -561,66 +661,9 @@ footer a { color: inherit; }
               <option value="other">Something else</option>
             </select>
           </label>
-          <label>City (optional)<input type="text" id="b-city" maxlength="30" placeholder="e.g. Denver" autocomplete="address-level2"></label>
-          <fieldset><legend>Brand color</legend>
-            <div class="swatches">
-              <label><input type="radio" name="b-color" value="#1F3DD1" checked aria-label="Blue"><span style="--c:#1F3DD1"></span></label>
-              <label><input type="radio" name="b-color" value="#C2380F" aria-label="Orange"><span style="--c:#C2380F"></span></label>
-              <label><input type="radio" name="b-color" value="#0B7A4B" aria-label="Green"><span style="--c:#0B7A4B"></span></label>
-              <label><input type="radio" name="b-color" value="#6B2BD9" aria-label="Purple"><span style="--c:#6B2BD9"></span></label>
-              <label><input type="radio" name="b-color" value="#B0216B" aria-label="Magenta"><span style="--c:#B0216B"></span></label>
-              <label><input type="radio" name="b-color" value="#14161B" aria-label="Black"><span style="--c:#14161B"></span></label>
-            </div>
-          </fieldset>
-          <fieldset><legend>Style</legend>
-            <div class="seg">
-              <label><input type="radio" name="b-style" value="clean" checked><span>Clean</span></label>
-              <label><input type="radio" name="b-style" value="bold"><span>Bold</span></label>
-              <label><input type="radio" name="b-style" value="classic"><span>Classic</span></label>
-            </div>
-          </fieldset>
-          <p class="b-hint">A quick sample, not your finished site. Nothing you type here is saved unless you ask for the free mockup below.</p>
+          <div><span style="font-size:13px;font-weight:600">Brand color</span><div class="chips" id="t-colors" style="margin-top:6px"></div></div>
+          <div><span style="font-size:13px;font-weight:600">Style</span><div class="seg" id="t-style" style="margin-top:6px"><button type="button" data-v="modern" aria-pressed="true">Modern</button><button type="button" data-v="bold" aria-pressed="false">Bold</button><button type="button" data-v="classic" aria-pressed="false">Classic</button></div></div>
         </form>
-
-        <div>
-          <div class="browser" aria-live="polite">
-            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url" id="m-url">www.yourbusiness.com</span></div>
-            <div class="mock style-clean" id="mock">
-              <div class="mock-nav"><span class="mock-logo"><i aria-hidden="true"></i><b id="m-name">Your Business</b></span><span class="mock-links" aria-hidden="true"><span>Services</span><span>About</span><span>Contact</span></span></div>
-              <div class="mock-hero">
-                <span class="tag" id="m-tag">Commercial contractor</span>
-                <h3 id="m-head">Commercial work done right, on schedule.</h3>
-                <p id="m-sub">Tenant improvements, service contracts and emergency calls for property managers and general contractors.</p>
-                <div class="mock-cta"><span id="m-cta">Request a walkthrough</span><span>Our work</span></div>
-              </div>
-              <div class="mock-services" id="m-services">
-                <div><b>Tenant improvements</b><small>Fast turnarounds for new tenants</small></div>
-                <div><b>Service contracts</b><small>Planned maintenance that prevents surprises</small></div>
-                <div><b>Design-build</b><small>One team from drawings to punch list</small></div>
-                <div><b>Emergency service</b><small>Someone answers, day or night</small></div>
-              </div>
-              <div class="mock-band"><span id="m-band-text" style="background:none;color:inherit;padding:0;font:inherit">Ready when you are.</span><span>Get a quote</span></div>
-            </div>
-          </div>
-
-          <div class="b-request">
-            <h3>Want a real one built for your business?</h3>
-            <p>Leave your current website (if you have one) and your email. We'll design a free homepage mockup for you and send it within one business day. No call needed.</p>
-            <form id="mockup-form" name="mockup" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-              <input type="hidden" name="form-name" value="mockup">
-              <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-              <input type="hidden" name="business" id="mk-business">
-              <input type="hidden" name="industry" id="mk-industry">
-              <input type="hidden" name="city" id="mk-city">
-              <input type="hidden" name="color" id="mk-color">
-              <input type="hidden" name="style" id="mk-style">
-              <label>Current website<input id="mk-site" name="website" type="text" inputmode="url" placeholder="yourbusiness.com" autocomplete="url"></label>
-              <label>Email<input id="mk-email" name="email" type="email" autocomplete="email" required placeholder="you@yourbusiness.com"></label>
-              <button class="btn pop" type="submit">Get my free mockup</button>
-              <div class="form-msg" id="mockup-msg" role="status" hidden></div>
-            </form>
-          </div>
-        </div>
       </div>
     </div>
   </section>
