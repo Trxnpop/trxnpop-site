@@ -143,11 +143,11 @@
   const rd = $("#rd");
   if (rd) {
     const IND = {
-      trades: { label: "Commercial contractor or trade", head: (n, c) => `Commercial work in ${c || "your area"}, done right and on schedule.`, sub: "Tenant improvements, service contracts and emergency calls for property managers and general contractors.", cta: "Request a walkthrough", band: "Have a project coming up?", svcs: ["Tenant improvements", "Service contracts", "Design-build", "Emergency service"], buyer: "Facilities director, regional property group", why: "replied about after-hours service calls and wants pricing for three buildings", warm: "A general contractor asked whether you can take on a project starting in March." },
-      staffing: { label: "Recruiting or staffing firm", head: (n, c) => `The right people for ${c || "your"} teams, faster.`, sub: "Contract, contract-to-hire and direct placement for teams that can't afford an empty seat.", cta: "Tell us about a role", band: "Hiring this quarter?", svcs: ["Contract staffing", "Direct hire", "Executive search", "Workforce planning"], buyer: "VP of Operations, growing manufacturer", why: "has had two roles open for six weeks and wants to talk through options", warm: "An HR manager asked whether you cover second-shift roles." },
-      msp: { label: "MSP or IT services", head: (n, c) => `IT that just works for ${c || "local"} businesses.`, sub: "Help desk, security and cloud for growing offices, with a real person who picks up the phone.", cta: "Book an IT assessment", band: "Tired of IT surprises?", svcs: ["Managed IT", "Cybersecurity", "Microsoft 365 & cloud", "Help desk"], buyer: "Office manager, 45-person law firm", why: "their IT contract renews in February and they want a second opinion", warm: "A practice owner asked whether you handle email security." },
-      pro: { label: "Professional services", head: (n, c) => `Clear numbers for founders who want to grow.`, sub: "Fractional finance, accounting and advisory for companies that have outgrown spreadsheets.", cta: "Schedule a consult", band: "Ready for numbers you can trust?", svcs: ["Fractional CFO", "Bookkeeping & tax", "Forecasting", "Board reporting"], buyer: "CEO, Series A software company", why: "is building a board deck and needs a finance lead", warm: "A founder asked whether you work with companies under 30 people." },
-      other: { label: "Something else", head: (n, c) => `${n || "Your business"}: the team ${c ? c + " " : ""}calls when it has to be done right.`, sub: "Tell people what you do, who it's for, and why they should pick you.", cta: "Get in touch", band: "Let's talk about your project.", svcs: ["Your main service", "Your second service", "Your guarantee", "Your service area"], buyer: "Owner, local business", why: "replied to Monday's note and wants to talk next week", warm: "A prospect asked about your availability this month." }
+      trades: { label: "Commercial contractor or trade", head: (n, c) => `Commercial work in ${c || "your area"}, done right and on schedule.`, sub: "Tenant improvements, service contracts and emergency calls for property managers and general contractors.", cta: "Request a walkthrough", band: "Have a project coming up?", svcs: ["Tenant improvements", "Service contracts", "Design-build", "Emergency service"], meet: (c) => `Intro call with a facilities director at a property group${c ? " in " + c : ""}.`, reply: "A general contractor asked about your availability. A draft answer is ready for your OK.", out: "Follow-ups to property managers and GCs who opened last week's note." },
+      staffing: { label: "Recruiting or staffing firm", head: (n, c) => `The right people for ${c || "your"} teams, faster.`, sub: "Contract, contract-to-hire and direct placement for teams that can't afford an empty seat.", cta: "Tell us about a role", band: "Hiring this quarter?", svcs: ["Contract staffing", "Direct hire", "Executive search", "Workforce planning"], meet: (c) => `Intro call with an operations leader at a growing company${c ? " in " + c : ""}.`, reply: "An HR manager asked which roles you cover. A draft answer is ready for your OK.", out: "Notes to hiring managers at companies posting roles you fill." },
+      msp: { label: "MSP or IT services", head: (n, c) => `IT that just works for ${c || "local"} businesses.`, sub: "Help desk, security and cloud for growing offices, with a real person who picks up the phone.", cta: "Book an IT assessment", band: "Tired of IT surprises?", svcs: ["Managed IT", "Cybersecurity", "Microsoft 365 & cloud", "Help desk"], meet: (c) => `Intro call with the office manager of a local firm${c ? " in " + c : ""}.`, reply: "A practice owner asked what's included in your support. A draft answer is ready for your OK.", out: "Notes to offices whose IT contracts come up for renewal soon." },
+      pro: { label: "Professional services", head: (n, c) => `Clear numbers for founders who want to grow.`, sub: "Fractional finance, accounting and advisory for companies that have outgrown spreadsheets.", cta: "Schedule a consult", band: "Ready for numbers you can trust?", svcs: ["Fractional CFO", "Bookkeeping & tax", "Forecasting", "Board reporting"], meet: (c) => `Intro call with a founder of a growing company${c ? " in " + c : ""}.`, reply: "A founder asked how you work with smaller teams. A draft answer is ready for your OK.", out: "Notes to owners who fit the clients you serve best." },
+      other: { label: "Something else", head: (n, c) => `${n || "Your business"}: the team ${c ? c + " " : ""}calls when it has to be done right.`, sub: "Tell people what you do, who it's for, and why they should pick you.", cta: "Get in touch", band: "Let's talk about your project.", svcs: ["Your main service", "Your second service", "Your guarantee", "Your service area"], meet: (c) => `Intro call with a buyer who fits who you sell to${c ? " in " + c : ""}.`, reply: "A prospect asked about your availability. A draft answer is ready for your OK.", out: "Follow-ups to buyers who showed interest last week." }
     };
     const st = { brand: null, ind: "trades", color: "", colors: [], style: "modern", name: "", head: "", headEdited: false };
     const clean = (x) => String(x || "").replace(/\s+/g, " ").trim();
@@ -183,7 +183,7 @@
           } catch (e) { resolve([]); }
         };
         img.onerror = () => resolve([]);
-        img.src = src.startsWith("data:image/svg+xml,") ? src : "/api/brand?img=" + encodeURIComponent(src);
+        img.src = src;
         setTimeout(() => resolve([]), 5000);
       });
     }
@@ -202,7 +202,7 @@
       rd.className = "rd st-" + st.style + (swap && !calm ? " swap" : "");
       $("#rd-url").textContent = b.host || (name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "") || "yourbusiness") + ".com";
       const logo = $("#rd-logo"), mono = $("#rd-mono"), nm = $("#rd-name");
-      if (b.logo && !st.logoFailed) { logo.src = b.logo; logo.alt = name; logo.hidden = false; mono.hidden = true; nm.hidden = !(logo.complete && logo.naturalWidth && logo.naturalWidth / logo.naturalHeight <= 1.6); }
+      if ((b.logoData || b.logo) && !st.logoFailed) { if (logo.getAttribute("src") !== (b.logoData || b.logo)) logo.src = b.logoData || b.logo; logo.alt = name; logo.hidden = false; mono.hidden = true; nm.hidden = !(logo.complete && logo.naturalWidth && logo.naturalWidth / logo.naturalHeight <= 1.6); }
       else { logo.hidden = true; mono.hidden = false; nm.hidden = false; mono.textContent = name.charAt(0).toUpperCase(); }
       nm.textContent = name;
       $("#rd-call").textContent = b.phone ? "Call " + b.phone : t.cta;
@@ -214,19 +214,21 @@
       if (st.photo) { bg.style.backgroundImage = `url("${st.photo.replace(/["\\]/g, "")}")`; hero.classList.remove("nophoto"); }
       else hero.classList.add("nophoto");
       const strip = $("#rd-strip"); strip.textContent = "";
-      [city ? `Serving ${city}${region ? ", " + region : ""} and nearby` : "", b.phone ? b.phone : "", "Fast, friendly response"].filter(Boolean).forEach((x) => { const sp = document.createElement("span"); sp.textContent = x; strip.appendChild(sp); });
-      const own = (st.svcs || "").split("\n").map(clean).filter(Boolean), svcs = (own.length ? own : b.services && b.services.length >= 3 ? b.services : t.svcs).slice(0, 6), box = $("#rd-svcs");
+      [city ? `Serving ${city}${region ? ", " + region : ""} and nearby` : "", b.phone ? b.phone : ""].filter(Boolean).forEach((x) => { const sp = document.createElement("span"); sp.textContent = x; strip.appendChild(sp); });
+      const own = (st.svcs || "").split("\n").map(clean).filter(Boolean), svcs = (own.length ? own : t.svcs).slice(0, 6), box = $("#rd-svcs");
       box.textContent = "";
-      svcs.forEach((x) => { const d = document.createElement("div"); d.className = "rd-svc"; const i = document.createElement("i"); i.textContent = x.charAt(0).toUpperCase(); const bb = document.createElement("b"); bb.textContent = x; d.append(i, bb); box.appendChild(d); });
+      svcs.forEach((x) => { const d = document.createElement("div"); d.className = "rd-svc"; const i = document.createElement("i"); i.innerHTML = iconFor(x, st.ind); i.setAttribute("aria-hidden", "true"); const bb = document.createElement("b"); bb.textContent = x; d.append(i, bb); box.appendChild(d); });
       $("#rd-band").textContent = t.band;
       $("#rd-band-cta").textContent = b.phone ? b.phone : t.cta;
       $("#rd-foot-name").textContent = "© " + new Date().getFullYear() + " " + name;
       $("#rd-foot-info").textContent = [city && (city + (region ? ", " + region : "")), b.phone].filter(Boolean).join(" · ");
       // A morning brief written for them.
-      $("#bg-k").textContent = "Example · " + name + "'s morning brief";
-      $("#bg-1").textContent = "Thu 10:00 · " + t.buyer + (city ? " in " + city : "") + ".";
-      $("#bg-1b").textContent = "Booked on your calendar. They " + t.why + ".";
-      $("#bg-2").textContent = "Warm, needs you: " + t.warm + " A draft reply is ready for your OK.";
+      $("#bg-k").textContent = "Example brief · " + name;
+      $("#bg-name").textContent = name;
+      $("#bg-1").textContent = t.meet(city);
+      $("#bg-2").textContent = t.reply;
+      $("#bg-3").textContent = t.out;
+      const rqn = $("#rq-name"); if (rqn) rqn.textContent = name;
       // Carry it all into the free mockup request.
       $("#mk-business").value = clean(st.name); $("#mk-industry").value = t.label; $("#mk-city").value = city;
       $("#mk-color").value = p; $("#mk-style").value = st.style; $("#mk-site").value = b.url || "";
@@ -241,6 +243,41 @@
     $("#rd-logo").addEventListener("error", () => { st.logoFailed = true; render(); });
     // A square mark (icon, not a wordmark) gets the business name beside it.
     $("#rd-logo").addEventListener("load", (e) => { const im = e.target; if (!im.hidden) $("#rd-name").hidden = im.naturalWidth / Math.max(1, im.naturalHeight) > 1.6; });
+
+    // Keep only items that read like services; menus, slogans and customer types go.
+    const NOT_SVC = /^(get|agree|eliminate|call|book|schedule|start|learn|request|see|find|join|meet|discover|explore|let|why|how|what|unlimited|our|your|the right|activate|built|welcome)\b|\b(owners?|entrepreneurs?|earners?|investors?|individuals?|families|homeowners|customers|clients|partners|stories|team|careers|package)\b|[!?]/i;
+    function goodServices(list) {
+      const ok = (list || []).map(clean).filter((x) => x.length >= 3 && x.length <= 40 && !NOT_SVC.test(x));
+      return ok.length >= 3 ? ok.slice(0, 6) : [];
+    }
+    // No headline on their site? Use their own words: "Acme is the premier electrical contractor, ..." becomes the headline.
+    function headFromDescription(b) {
+      const d = clean(b.description), n = clean(b.name);
+      if (!d || !n) return "";
+      const m = d.match(new RegExp("^" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+(?:is|are)\\s+(.+?)(?:[,.;]| with | that | who | providing | offering | performing |$)", "i"));
+      if (!m) return "";
+      const h = m[1].replace(/^(a|an)\s+/i, "").trim();
+      return h.length >= 20 && h.length <= 70 ? h.charAt(0).toUpperCase() + h.slice(1) + "." : "";
+    }
+    // Simple line icons for service cards, matched on the words in each service.
+    const ICONS = {
+      bolt: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+      wrench: '<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 0-4.9-4.9l2.5 2.5-2 2-2.5-2.5"/>',
+      build: '<path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/>',
+      shield: '<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+      cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+      screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+      people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+      chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+      doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+      check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+    };
+    const ICON_RX = [["bolt", /electri|power|lighting|solar|generator|energy/], ["shield", /secur|cyber|safety|protect|compliance|fire/], ["cloud", /cloud|microsoft|365|backup|hosting/], ["screen", /\bit\b|managed|help ?desk|support|network|tech|software|computer/], ["people", /staff|recruit|talent|hire|hiring|placement|search|workforce|people/], ["chart", /cfo|financ|forecast|account|bookkeep|tax|payroll|report|audit|plan/], ["build", /construct|build|design|remodel|tenant|commercial|fabricat|concrete|roof/], ["wrench", /service|repair|maint|install|emergency|hvac|plumb|mechanic/], ["doc", /consult|advis|legal|contract|strategy|project/]];
+    const IND_ICON = { trades: "wrench", staffing: "people", msp: "screen", pro: "chart", other: "check" };
+    function iconFor(text, ind) {
+      const k = (ICON_RX.find(([, rx]) => rx.test(text.toLowerCase())) || [IND_ICON[ind] || "check"])[0];
+      return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[k] + "</svg>";
+    }
 
     // Score every industry; the name and description count double because service lists drift ("Technology Solutions").
     const IND_RX = {
@@ -258,26 +295,35 @@
       }
       return best;
     }
+    const rqH = $("#rq-h").innerHTML, rqP = $("#rq-p").textContent;
+    function resetRequest() { if (!$("#rq-name")) { $("#rq-h").innerHTML = rqH; } $("#rq-p").textContent = rqP; }
     const startEl = $("#b-start"), status = $("#b-status"), err = $("#b-error"), result = $("#b-result");
     function steps(n) { $$("li", status).forEach((li) => { const k = +li.dataset.s; li.classList.toggle("on", k <= n); li.classList.toggle("done", k < n); }); }
     async function apply(b) {
+      resetRequest(); result.classList.remove("failed");
       st.brand = b; st.name = b.name || ""; st.head = b.tagline || ""; st.ind = guessIndustry(b); st.logoFailed = false;
       steps(1);
-      const fromLogo = await logoColors(b.logo || b.icon);
+      const fromLogo = await logoColors(b.logoData || (/^data:/.test(b.logo || "") ? b.logo : ""));
       steps(2);
       st.colors = distinct([...fromLogo, ...((b.colors && b.colors.candidates) || [])]);
       st.color = st.colors[0] || "#1F3DD1";
-      // Use their og:image as the hero photo only when it's a real photo (wide), not their logo.
+      // Hero photo: a wide photo from their own page first (share images often have words on them), then the share image.
       st.photo = "";
-      if (b.image && b.image !== b.logo && b.image !== b.icon && !/logo|icon|favicon/i.test(b.image)) {
-        await new Promise((res) => { const im = new Image(); im.onload = () => { if (im.naturalWidth >= 600 && im.naturalWidth / im.naturalHeight > 1.25) st.photo = b.image; res(); }; im.onerror = res; im.src = b.image; setTimeout(res, 4000); });
+      const tries = [...(b.photos || []), b.image].filter((x) => x && x !== b.logo && x !== b.icon && !/logo|icon|favicon/i.test(x)).slice(0, 5);
+      for (const src of tries) {
+        const ok = await new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth >= 900 && im.naturalWidth / im.naturalHeight > 1.2); im.onerror = () => res(false); im.src = src; setTimeout(() => res(false), 3500); });
+        if (ok) { st.photo = src; break; }
       }
       steps(3);
-      $("#t-name").value = st.name; $("#t-head").value = st.head; st.svcs = (b.services && b.services.length >= 3 ? b.services.slice(0, 6) : []).join("\n"); $("#t-svcs").value = st.svcs; $("#t-ind").value = st.ind;
-      const found = [b.logo && "logo", st.colors.length && "colors", b.services && b.services.length >= 3 && "services", b.tagline && "headline", b.city && "location", b.phone && "phone", st.photo && "photo"].filter(Boolean);
+      if (!st.head) st.head = headFromDescription(b);
+      $("#t-name").value = st.name; $("#t-head").value = st.head;
+      const real = goodServices(b.services);
+      st.svcs = real.join("\n"); $("#t-svcs").value = st.svcs;
+      $("#t-svcs-note").hidden = real.length > 0; $("#t-ind").value = st.ind;
+      const found = [b.logo && "logo", st.colors.length && "colors", real.length && "services", b.tagline && "headline", b.city && "location", b.phone && "phone", st.photo && "photo"].filter(Boolean);
       $("#b-found").textContent = found.length ? "Pulled from your site: " + found.join(", ") : "";
       render(true);
-      result.hidden = false; steps(4);
+      result.classList.remove("failed"); result.hidden = false; steps(4);
       setTimeout(() => { status.hidden = true; }, 600);
       result.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
     }
@@ -295,13 +341,17 @@
         if (window.gtag) gtag("event", "preview_built", { host: data.host });
         await apply(data);
       } catch (ex) {
-        status.hidden = true; err.hidden = false;
-        err.textContent = (ex.message || "We couldn't read that site.") + " You can still build a preview: fill in your details on the right.";
+        status.hidden = true; err.hidden = true;
         st.brand = { url: /^https?:/i.test(url) ? url : "https://" + url, host: url.replace(/^https?:\/\//i, "").replace(/\/.*$/, "") };
-        st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true);
+        st.name = ""; st.colors = []; st.color = "#1F3DD1"; st.photo = ""; render(true);
+        // Skip the preview: offer to build it for them by email.
+        result.hidden = false; result.classList.add("failed");
+        $("#rq-h").textContent = "We couldn't read " + st.brand.host + " just now. We'll build it for you.";
+        $("#rq-p").textContent = "Leave your email and we'll send a homepage mockup made from your site, plus the buyers Genius would go after for you, within one business day.";
+        $("#b-request").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
       } finally { btn.disabled = false; }
     });
-    $("#b-manual").addEventListener("click", () => { st.brand = {}; st.svcs = ""; $("#t-svcs").value = ""; st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true); $("#t-name").focus(); });
+    $("#b-manual").addEventListener("click", () => { result.classList.remove("failed"); resetRequest(); st.brand = {}; st.svcs = ""; $("#t-svcs").value = ""; st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true); $("#t-name").focus(); });
     $("#t-name").addEventListener("input", (e) => { st.name = e.target.value; render(); });
     $("#t-head").addEventListener("input", (e) => { st.head = e.target.value; render(); });
     $("#t-svcs").addEventListener("input", (e) => { st.svcs = e.target.value; render(); });
@@ -323,11 +373,11 @@
         const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(mf)).toString() });
         if (!res.ok) throw new Error("HTTP " + res.status);
         if (window.gtag) gtag("event", "generate_lead", { form_name: "mockup", visitor_type: $("#mk-industry").value });
-        mmsg.textContent = "Got it. Your mockup and buyer list are on the way within one business day.";
+        mmsg.textContent = "Got it. Your buyer list and mockup are on the way within one business day.";
         $("#mk-email").value = "";
       } catch (err2) {
         mmsg.textContent = "That didn't go through. Please email hello@trxnpop.com with your website and we'll send your mockup.";
-      } finally { mbtn.disabled = false; mbtn.textContent = "Send me the real mockup"; }
+      } finally { mbtn.disabled = false; mbtn.textContent = "Send me my buyer list + mockup"; }
     });
   }
 

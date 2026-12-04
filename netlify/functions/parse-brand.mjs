@@ -226,6 +226,23 @@ export function parseBrand(html, baseUrl, cssText = "") {
   const phone = decode(tel).replace(/^\+?1[\s.-]?/, "").replace(/[^\d]/g, "").replace(/^(\d{3})(\d{3})(\d{4}).*/, "($1) $2-$3");
 
   const image = abs(meta["og:image"] || meta["og:image:url"] || meta["twitter:image"] || [].concat(org.image || [])[0]?.url || [].concat(org.image || [])[0], baseUrl);
+  // Photos from the page itself, hero and banner images first. Their share image often has words on it.
+  const photos = [], seenP = new Set();
+  const addPhoto = (src, pri) => {
+    if (!src || src.startsWith("data:") || /\.svg(\?|$)|logo|icon|avatar|badge|award|partner|sprite|placeholder|blank|pixel|spinner|loader|emoji|gravatar/i.test(src)) return;
+    const a = abs(src, baseUrl); if (!a || seenP.has(a) || a === logo) return;
+    seenP.add(a); photos.push({ a, pri });
+  };
+  for (const tag of raw.match(/<img\b[^>]*>/gi) || []) {
+    const hay = [attr(tag, "class"), attr(tag, "id"), attr(tag, "alt"), attr(tag, "src")].join(" ").toLowerCase();
+    const set = (attr(tag, "srcset") || attr(tag, "data-srcset")).split(",").map((x) => x.trim().split(/\s+/)).filter((x) => x[0]);
+    const big = set.sort((x, y) => (parseInt(y[1]) || 0) - (parseInt(x[1]) || 0))[0];
+    const src = (big && big[0]) || attr(tag, "data-src") || attr(tag, "data-lazy-src") || attr(tag, "src");
+    const w = parseInt(attr(tag, "width")) || (big && parseInt(big[1])) || 0;
+    addPhoto(src, /hero|banner|slide|cover|masthead|header|jumbo|featured/.test(hay) ? 3 : w >= 900 ? 2 : 1);
+  }
+  for (const m of raw.slice(0, 120000).matchAll(/background(?:-image)?\s*:\s*url\(\s*['"]?([^'")]+)['"]?\s*\)/gi)) addPhoto(m[1].replace(/&quot;|&#039;/g, ""), 2);
+  const pagePhotos = photos.sort((x, y) => y.pri - x.pri).slice(0, 6).map((x) => x.a);
   const themeColor = meta["theme-color"] || meta["msapplication-tilecolor"] || "";
   const inlineCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n")
     + "\n" + (html.match(/style\s*=\s*"[^"]*"/gi) || []).join(";");
@@ -235,7 +252,7 @@ export function parseBrand(html, baseUrl, cssText = "") {
     url: baseUrl, host, name: name.slice(0, 60), logo, icon,
     tagline: tagline.slice(0, 120), description: description.slice(0, 260),
     services: services.slice(0, 6), city, region, phone: phone.length === 14 ? phone : "",
-    image, colors
+    image, photos: pagePhotos, colors
   };
 }
 

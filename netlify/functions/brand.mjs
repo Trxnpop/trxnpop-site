@@ -56,31 +56,29 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? "public, max-age=3600" : "no-store", "x-robots-tag": "noindex" }
 });
 
-// GET /api/brand?img=<url>: passes a logo through so the page can read its colors
-// (browsers won't let a page read pixels from another site's image).
-async function image(src) {
-  let u;
-  try { u = new URL(src); } catch { return new Response("Bad image address", { status: 400 }); }
+// The logo comes back inside the JSON as a data: URL, so the page can read its colors without
+// an open image proxy (browsers won't let a page read pixels from another site's image).
+const MAX_LOGO = 300_000;
+async function logoData(src) {
+  if (!src || src.startsWith("data:")) return "";
   try {
-    let res;
+    let u = new URL(src), res;
     for (let hop = 0; ; hop++) {
-      if (hop > 3) throw new Error("Too many redirects.");
+      if (hop > 3) return "";
       await assertPublic(u);
-      res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT), headers: { "user-agent": UA, accept: "image/*" } });
+      res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(4000), headers: { "user-agent": UA, accept: "image/*" } });
       if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { u = new URL(res.headers.get("location"), u); continue; }
       break;
     }
-    const type = res.headers.get("content-type") || "";
-    if (!res.ok || !/^image\//i.test(type)) return new Response("Not an image", { status: 422 });
+    const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!res.ok || !/^image\/(png|jpeg|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif)$/.test(type)) return "";
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 2_000_000) return new Response("Image too large", { status: 413 });
-    return new Response(buf, { headers: { "content-type": type, "cache-control": "public, max-age=86400", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'", "x-content-type-options": "nosniff" } });
-  } catch { return new Response("Image unavailable", { status: 422 }); }
+    return buf.length && buf.length <= MAX_LOGO ? `data:${type};base64,${buf.toString("base64")}` : "";
+  } catch { return ""; }
 }
 
 export default async (req) => {
   const q = new URL(req.url).searchParams;
-  if (q.get("img")) return image(q.get("img"));
   let raw = (q.get("url") || "").trim();
   if (!raw || raw.length > 300) return json({ error: "Enter your website address." }, 400);
   if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
@@ -97,7 +95,10 @@ export default async (req) => {
     if (!/html|xml|text\/plain/i.test(page.type) && page.type) return json({ error: "That address isn't a web page." }, 422);
     const sheets = stylesheetUrls(page.text, page.url);
     const css = await Promise.all(sheets.map((s) => get(s, MAX_CSS, "text/css").then((r) => r.text).catch(() => "")));
-    return json(parseBrand(page.text, page.url, css.join("\n")));
+    const brand = parseBrand(page.text, page.url, css.join("\n"));
+    const [logo, icon] = await Promise.all([logoData(brand.logo), brand.logo ? "" : logoData(brand.icon)]);
+    brand.logoData = logo || icon;
+    return json(brand);
   } catch (e) {
     const msg = e?.name === "TimeoutError" ? "That site took too long to answer." : (e?.message || "We couldn't read that site.");
     return json({ error: msg }, 422);
