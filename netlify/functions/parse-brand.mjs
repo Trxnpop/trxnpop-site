@@ -97,6 +97,7 @@ export function pickColors(cssText, themeColor) {
 // ---------- Text ----------
 const JUNK = /^(who we are|about|our story|our mission|our work|our clients|our partners|our locations|locations|industries|markets|latest news|recent posts|follow|connect with us|let's talk|get started|why us|meet the team|leadership|home|menu|search|skip to|close|toggle|cart|login|log in|sign in|sign up|contact( us)?|about( us)?|blog|news|careers|faq|privacy|terms|cookie|copyright|follow us|get in touch|call (us|now)|learn more|read more|submit|send|subscribe|welcome|our services|services|what we do|testimonials?|reviews?|our team|gallery|portfolio|projects|request a quote|get a quote|free estimate|\d+)$/i;
 
+const SVC = /\b(install|repair|service|services|maintenance|construction|build|remodel|electric|plumb|hvac|heating|cooling|roof|paint|concrete|excavat|landscap|design|engineer|fabricat|weld|solar|lighting|wiring|controls?|automation|generator|fire|security|cabling|network|cloud|cyber|backup|help ?desk|support|managed|it\b|consult|staffing|recruit|placement|search|hiring|payroll|tax|account|bookkeep|audit|advis|planning|legal|law|litigation|estate|insurance|marketing|training|inspection|testing|commercial|industrial|residential|tenant|retrofit|upgrade|emergency)/i;
 const PLACE = /^(state|city|county) of\b|^locations?\b/i, PLACE2 = /,\s*[A-Z]{2}$|^[A-Z][a-z]+,\s*[A-Z][a-z]+$/;
 const shouty = (t) => t === t.toUpperCase() && t.split(" ").length <= 3;
 function headings(html, level) {
@@ -145,7 +146,7 @@ export function parseBrand(html, baseUrl, cssText = "") {
   const pushSvc = (t) => {
     t = t.replace(/[:.!]+$/, "").trim();
     const k = t.toLowerCase();
-    if (t.length < 3 || t.length > 48 || JUNK.test(t) || PLACE.test(t) || PLACE2.test(t) || seen.has(k) || k === name.toLowerCase() || /[?]|\b(we|our|you|your|why|how|who)\b/i.test(t) || t.split(" ").length > 6) return;
+    if (t.length < 3 || t.length > 48 || JUNK.test(t) || PLACE.test(t) || PLACE2.test(t) || seen.has(k) || k.includes(name.toLowerCase()) || /\b(hq|headquarters|office|branch)\b/i.test(t) || /[?]|\b(we|our|you|your|why|how|who)\b/i.test(t) || t.split(" ").length > 6) return;
     seen.add(k); services.push(t);
   };
   const offers = [].concat(org.hasOfferCatalog?.itemListElement || [], org.makesOffer || []);
@@ -156,7 +157,23 @@ export function parseBrand(html, baseUrl, cssText = "") {
   if (at >= 0) {
     for (const h of all.slice(at + 1, at + 14)) { if (h.lvl <= all[at].lvl) break; pushSvc(h.t); }
   }
-  if (services.length < 3) [...headings(body, 3), ...headings(body, 2), ...headings(body, 4)].forEach(pushSvc);
+  if (services.length < 3) {
+    // Skip headings inside a "Locations / Offices / Service area" section: those are place names.
+    const loc = /locations?|offices|where we (work|serve)|service areas?|areas? we serve/i;
+    const keep = [];
+    for (let n = 0, skipLvl = 0; n < all.length; n++) {
+      const h = all[n];
+      if (skipLvl && h.lvl > skipLvl) continue;
+      skipLvl = loc.test(h.t) ? h.lvl : 0;
+      if (!skipLvl) keep.push(h);
+    }
+    const before = services.length;
+    const cand = [3, 2, 4].flatMap((l) => keep.filter((h) => h.lvl === l).map((h) => h.t));
+    // Prefer headings that read like a service; fall back to any heading when too few do.
+    const sv = cand.filter((t) => SVC.test(t));
+    (sv.length >= 3 ? sv : cand).forEach(pushSvc);
+    if (services.length - before < 2 && sv.length) { services.length = before; sv.forEach(pushSvc); }
+  }
   // Menu items under a "Services" nav entry, as a last resort.
   if (services.length < 3) {
     const nav = (body.match(/<nav[\s\S]*?<\/nav>/i) || [""])[0];

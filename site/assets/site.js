@@ -215,7 +215,7 @@
       else hero.classList.add("nophoto");
       const strip = $("#rd-strip"); strip.textContent = "";
       [city ? `Serving ${city}${region ? ", " + region : ""} and nearby` : "", b.phone ? b.phone : "", "Fast, friendly response"].filter(Boolean).forEach((x) => { const sp = document.createElement("span"); sp.textContent = x; strip.appendChild(sp); });
-      const svcs = (b.services && b.services.length >= 3 ? b.services : t.svcs).slice(0, 6), box = $("#rd-svcs");
+      const own = (st.svcs || "").split("\n").map(clean).filter(Boolean), svcs = (own.length ? own : b.services && b.services.length >= 3 ? b.services : t.svcs).slice(0, 6), box = $("#rd-svcs");
       box.textContent = "";
       svcs.forEach((x) => { const d = document.createElement("div"); d.className = "rd-svc"; const i = document.createElement("i"); i.textContent = x.charAt(0).toUpperCase(); const bb = document.createElement("b"); bb.textContent = x; d.append(i, bb); box.appendChild(d); });
       $("#rd-band").textContent = t.band;
@@ -263,7 +263,7 @@
         await new Promise((res) => { const im = new Image(); im.onload = () => { if (im.naturalWidth >= 600 && im.naturalWidth / im.naturalHeight > 1.25) st.photo = b.image; res(); }; im.onerror = res; im.src = b.image; setTimeout(res, 4000); });
       }
       steps(3);
-      $("#t-name").value = st.name; $("#t-head").value = st.head; $("#t-ind").value = st.ind;
+      $("#t-name").value = st.name; $("#t-head").value = st.head; st.svcs = (b.services && b.services.length >= 3 ? b.services.slice(0, 6) : []).join("\n"); $("#t-svcs").value = st.svcs; $("#t-ind").value = st.ind;
       const found = [b.logo && "logo", st.colors.length && "colors", b.services && b.services.length >= 3 && "services", b.tagline && "headline", b.city && "location", b.phone && "phone", st.photo && "photo"].filter(Boolean);
       $("#b-found").textContent = found.length ? "Pulled from your site: " + found.join(", ") : "";
       render(true);
@@ -291,9 +291,10 @@
         st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true);
       } finally { btn.disabled = false; }
     });
-    $("#b-manual").addEventListener("click", () => { st.brand = {}; st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true); $("#t-name").focus(); });
+    $("#b-manual").addEventListener("click", () => { st.brand = {}; st.svcs = ""; $("#t-svcs").value = ""; st.colors = []; st.color = "#1F3DD1"; st.photo = ""; result.hidden = false; render(true); $("#t-name").focus(); });
     $("#t-name").addEventListener("input", (e) => { st.name = e.target.value; render(); });
     $("#t-head").addEventListener("input", (e) => { st.head = e.target.value; render(); });
+    $("#t-svcs").addEventListener("input", (e) => { st.svcs = e.target.value; render(); });
     $("#t-ind").addEventListener("change", (e) => { st.ind = e.target.value; render(true); });
     $$("#t-style button").forEach((b) => b.addEventListener("click", () => { st.style = b.dataset.v; $$("#t-style button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(true); }));
     // Picking an industry in the picker above, or arriving with ?v=, presets the fallback copy.
