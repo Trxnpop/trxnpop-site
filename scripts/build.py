@@ -282,7 +282,7 @@ def blog_index(posts, parts):
          "blogPost": [{"@type": "BlogPosting", "headline": plain(p["title"]), "url": f"{BASE}/blog/{p['slug']}/",
                        "datePublished": p["date"], "dateModified": p.get("updated", p["date"])} for p in posts]},
         ORG]}
-    return page("The Statement: Sales and Payments Guides for Small Business | Trxnpop", desc, f"{BASE}/blog/", body, parts,
+    return page("The Statement: Sales and Payments Guides | Trxnpop", desc, f"{BASE}/blog/", body, parts,
                 extra_head=ld(blog), image=image, og_type="website")
 
 
