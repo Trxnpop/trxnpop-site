@@ -7,8 +7,9 @@ then the post body (the .prose block and the .post-cta block).
 This script writes, inside site/:
   blog/<slug>/index.html   one page per post
   blog/index.html          the list of all posts
+  <industry>/index.html    one landing page per industry (content/industries.json)
   sitemap.xml, robots.txt
-and refreshes the latest-posts cards and the old-link redirect list in
+and refreshes the homepage's industry picker, the latest-posts cards and the old-link redirect list in
 site/index.html. It borrows the styles, nav and footer from site/index.html,
 so the blog always matches the homepage design.
 
@@ -21,16 +22,19 @@ from datetime import date
 from pathlib import Path
 
 from og import make_image, make_icons
+from industries import load_industries, industry_picker, industry_body
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 POSTS_DIR = ROOT / "content" / "posts"
+INDUSTRIES = ROOT / "content" / "industries.json"
+CALENDLY = "https://calendly.com/aaron-trxnpop/30min"
 BASE = "https://trxnpop.com"
 AUTHOR = "Aaron Puttmann"
 OG_DIR = SITE / "og"
 AUTHOR_URL = f"{BASE}/"  # swap for the LinkedIn profile URL when we have it
 LOGO = f"{BASE}/logo.png"
-# Titles longer than this skip the " | TrxnPop" suffix so Google doesn't cut them off.
+# Titles longer than this skip the " | Trxnpop" suffix so Google doesn't cut them off.
 TITLE_MAX = 62
 
 ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
@@ -44,15 +48,16 @@ ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
 ORG = {
     "@type": "Organization",
     "@id": f"{BASE}/#org",
-    "name": "TrxnPop",
-    "alternateName": ["Trxnpop", "trxnpop", "Trxn Pop", "trxnpop.com"],
+    "name": "Trxnpop",
+    "alternateName": ["TrxnPop", "trxnpop", "Trxn Pop", "trxnpop.com"],
     "url": f"{BASE}/",
     "logo": {"@type": "ImageObject", "url": LOGO, "width": 1200, "height": 1200},
     "email": "hello@trxnpop.com",
-    "description": ("Payments and business development firm helping vertical SaaS platforms and ISVs earn "
-                    "embedded payments revenue, and helping high-risk merchants get stable processing."),
-    "knowsAbout": ["Embedded payments", "Vertical SaaS payments", "ISV payment partnerships",
-                   "High-risk merchant accounts", "Rolling reserves", "Cash discount programs",
+    "description": ("Trxnpop runs Trxnpop Genius, a done-for-you AI sales and marketing team for "
+                    "contractors, staffing firms, MSPs and professional services firms, and offers "
+                    "payment processing reviews as a value-add."),
+    "knowsAbout": ["Outbound sales", "B2B lead generation", "Cold email", "LinkedIn outreach",
+                   "Content marketing and SEO", "AI sales agents", "Payment processing",
                    "Credit card processing fees"],
     "areaServed": "US",
 }
@@ -65,7 +70,7 @@ def ld(obj):
 
 
 def seo_title(t):
-    return t if len(t) + 10 > TITLE_MAX and len(t) >= 50 else f"{t} | TrxnPop"
+    return t if len(t) + 10 > TITLE_MAX and len(t) >= 50 else f"{t} | Trxnpop"
 
 
 def og_tags(image_url, alt):
@@ -138,7 +143,7 @@ def page(title, description, canonical, body, parts, extra_head="", image=None, 
 <link rel="canonical" href="{canonical}">
 {ICONS}
 <meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="TrxnPop">
+<meta property="og:site_name" content="Trxnpop">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}">
@@ -237,7 +242,7 @@ def post_page(p, posts, parts):
       <div class="meta"><b>{e(p['tag'])}</b><span><time datetime="{p['date']}">{nice(p['date'])}</time></span>{updated}<span>{e(p['read'])} read</span></div>
       <h1>{p['h1']}</h1>
       <p class="dek">{e(p['description'])}</p>
-      <p class="byline">By <b>{AUTHOR}</b>, TrxnPop</p>
+      <p class="byline">By <b>{AUTHOR}</b>, Trxnpop</p>
     </header>
 {body_html}
     <section class="related" aria-labelledby="related-title">
@@ -263,25 +268,25 @@ def blog_index(posts, parts):
   <div class="wrap">
     <a class="back" href="/">← Back to home</a>
     <div class="blog-head">
-      <p class="eyebrow">The TrxnPop payments blog</p>
+      <p class="eyebrow">The Trxnpop blog</p>
       <h1>The <em>Statement</em>.</h1>
-      <p>Plain-English notes on payment processing, embedded payments and high-risk merchant accounts, for vertical SaaS teams, merchants and the people who sell to them.</p>
+      <p>Plain-English notes on winning new clients and paying less to take payments, for owners who sell to other businesses.</p>
     </div>
     <div class="posts">
     {cards}
     </div>
   </div>
 </div>"""
-    desc = ("Plain-English guides to payment processing, embedded payments for vertical SaaS and ISVs, "
-            "and high-risk merchant accounts. From TrxnPop.")
-    image = (f"{BASE}/og/blog.png", "The Statement: plain-English notes on payments from TrxnPop")
+    desc = ("Plain-English guides to winning new clients and paying less for payments, for contractors, "
+            "staffing firms, MSPs and service firms.")
+    image = (f"{BASE}/og/blog.png", "The Statement: plain-English notes for small business from Trxnpop")
     blog = {"@context": "https://schema.org", "@graph": [
         {"@type": "Blog", "@id": f"{BASE}/blog/#blog", "name": "The Statement", "url": f"{BASE}/blog/",
          "description": desc, "publisher": {"@id": f"{BASE}/#org"}, "inLanguage": "en-US",
          "blogPost": [{"@type": "BlogPosting", "headline": plain(p["title"]), "url": f"{BASE}/blog/{p['slug']}/",
                        "datePublished": p["date"], "dateModified": p.get("updated", p["date"])} for p in posts]},
         ORG]}
-    return page("Payments Blog: Vertical SaaS & High-Risk Merchants | TrxnPop", desc, f"{BASE}/blog/", body, parts,
+    return page("The Statement: Sales and Payments Guides | Trxnpop", desc, f"{BASE}/blog/", body, parts,
                 extra_head=ld(blog), image=image, og_type="website")
 
 
@@ -302,26 +307,45 @@ def home_og(index):
     title = plain(re.search(r"<title>(.*?)</title>", index, re.S).group(1))
     desc = html.unescape(re.search(r'<meta name="description" content="(.*?)">', index, re.S).group(1))
     return (f'<meta property="og:type" content="website">\n'
-            f'<meta property="og:site_name" content="TrxnPop">\n'
+            f'<meta property="og:site_name" content="Trxnpop">\n'
             f'<meta property="og:title" content="{e(title)}">\n'
             f'<meta property="og:description" content="{e(desc)}">\n'
             f'<meta property="og:url" content="{BASE}/">\n'
             + f'<meta property="og:locale" content="en_US">\n'
             f'<meta name="twitter:title" content="{e(title)}">\n'
             f'<meta name="twitter:description" content="{e(desc)}">\n'
-            + og_tags(f"{BASE}/og/home.png", "TrxnPop: Make every transaction pop.")
+            + og_tags(f"{BASE}/og/home.png", "Trxnpop Genius: a full sales team, run by AI.")
             + ICONS
             + ld({"@context": "https://schema.org", "@graph": [
                 ORG,
-                {"@type": "WebSite", "@id": f"{BASE}/#website", "name": "TrxnPop",
-                 "alternateName": ["Trxnpop", "trxnpop.com"], "url": f"{BASE}/",
+                {"@type": "WebSite", "@id": f"{BASE}/#website", "name": "Trxnpop",
+                 "alternateName": ["TrxnPop", "trxnpop.com"], "url": f"{BASE}/",
                  "publisher": {"@id": f"{BASE}/#org"}, "inLanguage": "en-US"},
-                {"@type": "ProfessionalService", "@id": f"{BASE}/#service", "name": "TrxnPop",
+                {"@type": "ProfessionalService", "@id": f"{BASE}/#service", "name": "Trxnpop",
                  "url": f"{BASE}/", "image": f"{BASE}/og/home.png", "email": "hello@trxnpop.com",
                  "areaServed": "US", "parentOrganization": {"@id": f"{BASE}/#org"},
-                 "serviceType": ["Embedded payments for vertical SaaS and ISVs",
-                                 "High-risk merchant accounts", "Merchant statement reviews",
-                                 "Cash discount and dual pricing programs"]}]}))
+                 "serviceType": ["Done-for-you AI sales team", "Outbound prospecting and cold email",
+                                 "LinkedIn outreach", "Blog content and SEO",
+                                 "Merchant statement reviews"]}]}))
+
+
+def industry_page(i, inds, index, parts):
+    url = f"{BASE}/{i['slug']}/"
+    title = i["seo_title"] if len(i["seo_title"]) >= 50 else f"{i['seo_title']} | Trxnpop"
+    graph = [ORG, {
+        "@type": "Service", "@id": url + "#service", "name": f"Trxnpop Genius for {i['short']}",
+        "serviceType": "Done-for-you AI sales team", "provider": {"@id": f"{BASE}/#org"},
+        "areaServed": "US", "audience": {"@type": "BusinessAudience", "name": i["label"]},
+        "description": i["description"], "url": url}, {
+        "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": i["short"], "item": url}]}]
+    extra = ('<script>document.documentElement.classList.add("js")</script>\n'
+             + ld({"@context": "https://schema.org", "@graph": graph})
+             + '<script src="/assets/site.js" defer></script>\n')
+    body = industry_body(i, inds, index, CALENDLY)
+    return page(title, i["description"], url, body, parts, extra, (f"{BASE}/og/{i['slug']}.png", i["h1"]),
+                og_type="website")
 
 
 def main():
@@ -331,12 +355,18 @@ def main():
     parts = shell_parts(index)
 
     # Social preview images (1200x630) for the homepage, blog index and each post.
-    make_image(OG_DIR / "home.png", "Make every transaction pop.", "Payments and business development",
+    make_image(OG_DIR / "home.png", "A full sales team, run by AI.", "Trxnpop Genius",
                footer="trxnpop.com", accent_last=True)
-    make_image(OG_DIR / "blog.png", "The Statement: plain-English notes on payments.", "The TrxnPop blog")
+    make_image(OG_DIR / "blog.png", "The Statement: plain-English notes for small business.", "The Trxnpop blog")
     for p in posts:
         make_image(OG_DIR / f"{p['slug']}.png", plain(p["h1"]), p["tag"])
     make_icons(SITE)
+    inds = load_industries(INDUSTRIES)
+    for i in inds:
+        make_image(OG_DIR / f"{i['slug']}.png", i["h1"], f"Trxnpop Genius \u00b7 {i['short']}")
+    index = re.sub(r"<!-- INDUSTRIES:START -->.*?<!-- INDUSTRIES:END -->",
+                   lambda _: "<!-- INDUSTRIES:START -->\n      " + industry_picker(inds) + "\n      <!-- INDUSTRIES:END -->",
+                   index, flags=re.S)
     index = re.sub(r"<!-- og:start -->.*?<!-- og:end -->",
                    lambda _: "<!-- og:start -->\n" + home_og(index) + "<!-- og:end -->", index, flags=re.S)
 
@@ -345,6 +375,10 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(post_page(p, posts, parts))
     (SITE / "blog" / "index.html").write_text(blog_index(posts, parts))
+    for i in inds:
+        out = SITE / i["slug"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(industry_page(i, inds, index, parts))
 
     home_cards = "\n      ".join(card(p) for p in posts[:3])
     index = re.sub(r"<!-- HOME-POSTS:START -->.*?<!-- HOME-POSTS:END -->",
@@ -355,6 +389,7 @@ def main():
 
     newest = max(p.get("updated", p["date"]) for p in posts)
     urls = [(f"{BASE}/", newest, f"{BASE}/og/home.png"), (f"{BASE}/blog/", newest, f"{BASE}/og/blog.png")]
+    urls += [(f"{BASE}/{i['slug']}/", newest, f"{BASE}/og/{i['slug']}.png") for i in inds]
     urls += [(f"{BASE}/blog/{p['slug']}/", p.get("updated", p["date"]), f"{BASE}/og/{p['slug']}.png") for p in posts]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -365,7 +400,7 @@ def main():
     (SITE / "sitemap.xml").write_text("\n".join(sitemap) + "\n")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     (SITE / "404.html").write_text(page(
-        "Page not found | TrxnPop", "That page doesn't exist. Head back to the TrxnPop homepage or the blog.",
+        "Page not found | Trxnpop", "That page doesn't exist. Head back to the Trxnpop homepage or the blog.",
         f"{BASE}/", NOT_FOUND, parts, extra_head='<meta name="robots" content="noindex">\n', og_type="website"
     ).replace('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">\n', ""))
     print(f"Built {len(posts)} posts")
