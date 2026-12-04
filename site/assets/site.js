@@ -242,13 +242,21 @@
     // A square mark (icon, not a wordmark) gets the business name beside it.
     $("#rd-logo").addEventListener("load", (e) => { const im = e.target; if (!im.hidden) $("#rd-name").hidden = im.naturalWidth / Math.max(1, im.naturalHeight) > 1.6; });
 
+    // Score every industry; the name and description count double because service lists drift ("Technology Solutions").
+    const IND_RX = {
+      staffing: /staffing|recruit|talent|placement|hiring|temp\b|workforce|headhunt|executive search/g,
+      msp: /managed it|it services|it support|cyber|\bmsp\b|help ?desk|managed services|microsoft 365|it solutions|it consulting/g,
+      pro: /\bcfo\b|accounting|\bcpa|bookkeep|\btax|consult|advis|financ|\blaw\b|legal|attorney/g,
+      trades: /electric|hvac|mechanical|plumb|roof|concrete|construct|contractor|builder|excavat|paving|fire protection|low.voltage|welding|steel|drywall|paint|fabricat/g
+    };
     function guessIndustry(b) {
-      const hay = [b.name, b.tagline, b.description, (b.services || []).join(" ")].join(" ").toLowerCase();
-      if (/staffing|recruit|talent|placement|hiring|temp\b|workforce/.test(hay)) return "staffing";
-      if (/managed it|it services|it support|cyber|msp|help ?desk|network|cloud|microsoft 365|technology/.test(hay)) return "msp";
-      if (/cfo|accounting|cpa|bookkeep|tax|consult|advis|financ|law|legal/.test(hay)) return "pro";
-      if (/electric|hvac|mechanical|plumb|roof|concrete|construct|contract|builder|excavat|paving|fire protection|low.voltage|cabling|welding|steel|drywall|paint/.test(hay)) return "trades";
-      return "other";
+      const strong = [b.name, b.tagline, b.description].join(" ").toLowerCase(), weak = (b.services || []).join(" ").toLowerCase();
+      let best = "other", top = 0;
+      for (const [k, rx] of Object.entries(IND_RX)) {
+        const n = 2 * (strong.match(rx) || []).length + (weak.match(rx) || []).length;
+        if (n > top) { top = n; best = k; }
+      }
+      return best;
     }
     const startEl = $("#b-start"), status = $("#b-status"), err = $("#b-error"), result = $("#b-result");
     function steps(n) { $$("li", status).forEach((li) => { const k = +li.dataset.s; li.classList.toggle("on", k <= n); li.classList.toggle("done", k < n); }); }
