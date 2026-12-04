@@ -4,7 +4,3 @@
   publish = "site"
   command = "echo 'Static site, no build step'"
 
-# The preview builder's site reader (see netlify/functions/brand.mjs).
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"

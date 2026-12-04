@@ -84,7 +84,7 @@ def industry_body(i, inds, index, calendly):
       <p class="lede">{e(i['lede'])}</p>
       <div class="actions">
         <a class="btn pop" href="{calendly}">Book a 30-minute call {ARROW}</a>
-        <a class="btn ghost" href="/#builder">Preview a site for your business</a>
+        <a class="btn ghost" href="/#how">See how it works</a>
       </div>
     </div>
   </section>
